@@ -1,6 +1,6 @@
 import z from 'zod';
 import { invoke } from '@tauri-apps/api/core';
-import { ComponentChildren, FunctionComponent } from "preact";
+import { FunctionComponent } from "preact";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { FileUploadInput } from "../../components/FileUploadInput.tsx";
 import ReaderToolobar from "./ReaderTools/ReaderToolbar.tsx";
@@ -10,6 +10,7 @@ import ReaderControls from "./components/ReaderControls.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
 import { validateFile } from '../../utility/validateFile.ts';
 import { textFileSchema } from './validation.ts';
+import { RoutePropsForPath } from 'preact-iso';
 
 type Reader = typeof PDFReader | any;
 
@@ -17,12 +18,12 @@ enum Languages {
   English = "English"
 }
 
-type Props = {
-  children: ComponentChildren;
-};
 
 
-const Reader: FunctionComponent<Props> = ({ children }: Props) => {
+const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePropsForPath<'/:bookId'>) => {
+  // TODO: Open saved book with an id from props or a new one.
+  //
+  //
   const [fileOpenError, setFileOpenError] = useState<string | undefined>(
     undefined,
   );
@@ -98,7 +99,6 @@ const Reader: FunctionComponent<Props> = ({ children }: Props) => {
         </FileUploadInput>
         <p>{fileOpenError}</p>
       </ReaderToolobar>
-      {children}
       {file && bookId && (
         <BookProvider bookId={bookId}>
           <ReaderControls>

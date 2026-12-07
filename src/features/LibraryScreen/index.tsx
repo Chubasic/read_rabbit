@@ -2,13 +2,9 @@ import { ErrorBoundary } from "preact-iso"
 import { Suspense } from "preact/compat"
 import Library from "./Library.tsx";
 
-type LibraryScreenProps = {
-
-}
-
-export default function LibraryScreen(props: LibraryScreenProps) {
 
 
+export default function LibraryScreen() {
   return (
     <div>
       <ErrorBoundary onError={(e) => console.error(e)}>

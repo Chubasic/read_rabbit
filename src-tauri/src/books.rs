@@ -29,7 +29,8 @@ pub struct BookLastPageUpdate {
     last_page: u32,
 }
 
-struct Book {
+#[derive(serde::Serialize, sqlx::FromRow, Debug, Clone)]
+pub struct Book {
     id: BookId,
     title: String,
     path: String,
@@ -70,6 +71,22 @@ pub async fn set_last_page(patch: BookLastPageUpdate, app: AppHandle) {
 
 fn hash_contents(book_bytes: &[u8]) -> Hash {
     return blake3::Hasher::new().update(&book_bytes).finalize();
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub async fn fetch_book_by_id(book_id: BookId, app: AppHandle) -> Result<Book, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let connection = db_connect(dir);
+    get_a_book(&book_id, connection)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub async fn fetch_books(app: AppHandle) -> Result<Vec<Book>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let connection = db_connect(dir);
+    get_books(connection).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command(rename_all = "snake_case")]
@@ -121,7 +138,7 @@ async fn update_book(book: BookPatch, connection: ConnectionFn) {
                 .bind(&book.language)
                 .bind(&book.last_opened) // last_opened
                 .bind(&book.date_added)
-                .bind(book.last_page) // date_added
+                .bind(&book.last_page) // date_added
                 .bind(&book.id)
                 .execute(&mut *trx) // This is literally a programming skateboarding...
                 .await;
@@ -182,21 +199,49 @@ async fn upsert_book(book: BookPatch, connection: ConnectionFn) {
                         if trx.commit().await.is_err() {
                             eprintln!("Transaction commit failed");
                         } else {
-                            println!("Saved book '{:?}' (id: {})", &book.title, book.id);
+                            println!("Saved book '{:?}' (id: {})", &book.title, &book.id);
                         }
                     }
                     Err(e) => {
-                        eprintln!("Failed to write book to DB: {}", e); // TODO: Proper error handling
+                        eprintln!("Failed to write book to DB: {}", e); // TODO: Proper error handling(a custom error types)
                     }
                 }
             }
             Err(err) => {
-                eprintln!("Failed to load book: {}", err); // TODO: Proper error handling
+                eprintln!("Failed to load book: {}", err); // TODO: Proper error handling(a custom error types)
             }
         },
         Err(err) => {
             eprintln!("Failed to establish book: {}", err); // Need to read on a custom error types or smth
         }
+    }
+}
+
+async fn get_a_book(book_id: &str, connection: ConnectionFn) -> Result<Book, sqlx::Error> {
+    let query = sqlx::query_as::<_, Book>(
+        r#"
+            SELECT * FROM books WHERE id = ?
+        "#,
+    )
+    .bind(&book_id);
+    match connection().await {
+        Ok(mut conn) => {
+            let res = query.fetch_one(&mut conn).await?;
+            return Ok(res);
+        }
+        Err(err) => Err(err),
+    }
+}
+
+async fn get_books(connection: ConnectionFn) -> Result<Vec<Book>, sqlx::Error> {
+    let query = sqlx::query_as::<_, Book>(
+        r#"
+        SELECT id, title, path, language, last_page, last_opened, date_added FROM books ORDER BY last_opened DESC
+        "#,
+    );
+    match connection().await {
+        Ok(mut conn) => Ok(query.fetch_all(&mut conn).await?),
+        Err(err) => Err(err),
     }
 }
 

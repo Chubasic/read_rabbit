@@ -36,7 +36,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             greet,
             books::save_book,
-            books::set_last_page
+            books::set_last_page,
+            books::fetch_book_by_id,
+            books::fetch_books
         ])
         .setup(|app| {
             app.manage(Mutex::new(AppState::default()));

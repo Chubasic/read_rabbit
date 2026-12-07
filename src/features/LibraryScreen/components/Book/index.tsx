@@ -1,17 +1,19 @@
 type BookProps = {
   image: string;
   title: string;
-  progress: number
+  path: string;
+  id: string;
+  progress?: number
 }
 
-export default function Book({ progress = 0, image, title }: BookProps) {
+export default function Book({ progress = 0, image, title, id }: BookProps) {
   return (
-    <div class="">
+    <a href={`read/${id}`}><div class="">
       <img src={image} alt="" />
       <div class="">
         <p>{title}</p>
         <small>{progress}%</small>
       </div>
-    </div>
+    </div></a>
   )
 }

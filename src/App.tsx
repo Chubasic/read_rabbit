@@ -15,7 +15,7 @@ function App() {
           <Suspense fallback={<div>Use Skeleton loader component</div>}>
             <Router>
               <Route path="/" component={LibraryScreen} />
-              <Route path="/reader" component={Reader} />
+              <Route path="/read/:bookId" component={Reader} />
             </Router>
           </Suspense>
         </ErrorBoundary>

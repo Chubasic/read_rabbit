@@ -1,21 +1,21 @@
-export default function useData(promise: Promise<any>) {
-  let status = 'loading';
-  let data: any = null;
-  const resultPromise = promise.then((result: any) => {
-    data = result;
-    status = 'success';
-  }).catch(() => {
-    status = 'error';
-  });
-  function load() {
-    switch (status) {
-      case 'success':
-        return data;
-      case 'loading':
-        throw resultPromise;
-      case 'error':
-        throw data;
+import { useContext } from 'preact/hooks';
+export default function useData(usable: any) {
+  // Promise-like
+  if (usable && typeof usable.then === 'function') {
+    if (usable.status === 'fulfilled') return usable.value;
+    if (usable.status === 'rejected') throw usable.reason;
+    if (!usable.status) {
+      usable.status = 'pending';
+      usable.then(
+        (v: any) => { usable.status = 'fulfilled'; usable.value = v; },
+        (e: any) => { usable.status = 'rejected'; usable.reason = e; }
+      );
     }
+    throw usable;
   }
-  return load;
+
+  // Context
+  if (usable && usable.Provider) return useContext(usable);
+
+  throw new Error('use() needs a promise or a context');
 }
