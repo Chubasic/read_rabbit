@@ -13,8 +13,8 @@ type BookContextType = {
 
 const BookContext = createContext<BookContextType | null>(null);
 
-export function BookProvider({ bookId, children }: { bookId: string; children: any }) {
-  const [currentPage, setPage] = useState(1);
+export function BookProvider({ bookId, initialPage = 1, children }: { bookId: string; initialPage?: number; children: any }) {
+  const [currentPage, setPage] = useState(initialPage);
   const [totalPages, setPages] = useState(1);
   const debouncedLastPage = useDebounce(currentPage, 10000);
 

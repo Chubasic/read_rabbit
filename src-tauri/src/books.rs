@@ -30,6 +30,7 @@ pub struct BookLastPageUpdate {
 }
 
 #[derive(serde::Serialize, sqlx::FromRow, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct Book {
     id: BookId,
     title: String,
