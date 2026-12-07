@@ -1,4 +1,6 @@
-import { FunctionComponent, useCallback, useEffect, useState } from "preact";
+import type { FunctionComponent } from "preact";
+import { RoutePropsForPath } from "preact-iso";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import { readFile } from "@tauri-apps/plugin-fs";
 import Toolbar from "../../components/Toolbar.tsx";
 import Button from "../../components/Button.tsx";
@@ -8,7 +10,6 @@ import PDFReader from "./components/PDFReader.tsx";
 import ReaderControls from "./components/ReaderControls.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
 import { fetchBookById, type Book } from "./api/index.ts";
-import { RoutePropsForPath } from "preact-iso";
 
 async function loadBookFile(book: Book): Promise<File> {
   const bytes = await readFile(book.path);
