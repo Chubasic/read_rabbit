@@ -1,11 +1,12 @@
 import type { FunctionComponent } from "preact";
-import { RoutePropsForPath } from "preact-iso";
+import { RoutePropsForPath, useLocation } from "preact-iso";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { readFile } from "@tauri-apps/plugin-fs";
 import Toolbar from "../../components/Toolbar.tsx";
 import Button from "../../components/Button.tsx";
 import Icon1 from "../../components/icons/Icon1.tsx";
 import Icon2 from "../../components/icons/Icon2.tsx";
+import ExitIcon from "../../components/icons/ExitIcon.tsx";
 import PDFReader from "./components/PDFReader.tsx";
 import ReaderControls from "./components/ReaderControls.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
@@ -18,6 +19,7 @@ async function loadBookFile(book: Book): Promise<File> {
 
 const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePropsForPath<'/:bookId'>) => {
   const { bookId } = props;
+  const { route } = useLocation();
   const [book, setBook] = useState<Book | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [openError, setOpenError] = useState<string | undefined>(undefined);
@@ -72,6 +74,13 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
   return (
     <div className="w-full">
       <Toolbar>
+        <Button
+          type="button"
+          className="m-2 rounded-full"
+          onClick={() => route("/")}
+        >
+          <ExitIcon />
+        </Button>
         <p>{openError ?? formatError}</p>
         <Button
           type="button"
