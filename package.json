@@ -27,6 +27,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "nanoid": "^6.0.1",
     "pdfjs-dist": "^6.4.299",
+    "preact-iso": "^2.12.2",
     "tailwindcss": "^4.3.3",
     "preact": "^10.25.1",
     "@tauri-apps/api": "^2",

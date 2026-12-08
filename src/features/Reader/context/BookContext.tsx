@@ -1,5 +1,5 @@
 import { createContext } from "preact";
-import { useContext, useState, useCallback, useEffect } from "preact/hooks";
+import { useContext, useState, useCallback, useEffect, useRef } from "preact/hooks";
 import { saveLastPage } from "../api/index.ts";
 import useDebounce from "../../../hooks/useDebounce.ts";
 
@@ -13,8 +13,8 @@ type BookContextType = {
 
 const BookContext = createContext<BookContextType | null>(null);
 
-export function BookProvider({ bookId, children }: { bookId: string; children: any }) {
-  const [currentPage, setPage] = useState(1);
+export function BookProvider({ bookId, initialPage = 1, children }: { bookId: string; initialPage?: number; children: any }) {
+  const [currentPage, setPage] = useState(initialPage);
   const [totalPages, setPages] = useState(1);
   const debouncedLastPage = useDebounce(currentPage, 10000);
 
@@ -33,6 +33,18 @@ export function BookProvider({ bookId, children }: { bookId: string; children: a
   useEffect(() => {
     saveLastPage(bookId, debouncedLastPage);
   }, [debouncedLastPage, bookId]);
+
+  // Flush the latest page when the reader is left (exit button, back
+  // navigation) — the debounced save alone would lose pages turned in the
+  // last debounce interval.
+  const currentPageRef = useRef(currentPage);
+  currentPageRef.current = currentPage;
+
+  useEffect(() => {
+    return () => {
+      saveLastPage(bookId, currentPageRef.current);
+    };
+  }, [bookId]);
 
   return (
     <BookContext.Provider value={{ currentPage, totalPages, prevPage, nextPage, setTotalPages }}>

@@ -13,7 +13,15 @@
     "fs:default",
     "fs:allow-app-read",
     "sql:default",
+    "dialog:default",
     "sql:allow-execute",
-    "dialog:default"
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        {
+          "path": "**"
+        }
+      ]
+    }
   ]
 }

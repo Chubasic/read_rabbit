@@ -12,7 +12,7 @@
     "jsr:@std/path@^1.1.6": "1.1.6",
     "jsr:@std/testing@1": "1.0.21",
     "npm:@happy-dom/global-registrator@*": "21.0.4",
-    "npm:@preact/preset-vite@^2.10.5": "2.10.6_@babel+core@7.29.13_vite@8.3.1__@types+node@26.6.4",
+    "npm:@preact/preset-vite@^2.10.5": "2.10.6_vite@8.3.1__@types+node@26.6.4_preact-render-to-string@6.8.3__preact@10.29.8",
     "npm:@tailwindcss/vite@^4.3.3": "4.3.3_vite@8.3.1__@types+node@26.6.4_@types+node@26.6.4",
     "npm:@tauri-apps/api@2": "2.12.1",
     "npm:@tauri-apps/cli@2": "2.12.1",
@@ -20,15 +20,16 @@
     "npm:@tauri-apps/plugin-fs@2.6": "2.6.0",
     "npm:@tauri-apps/plugin-opener@2": "2.7.0",
     "npm:@tauri-apps/plugin-sql@2.6": "2.6.0",
-    "npm:@testing-library/preact@3": "3.2.6_preact@10.29.8",
-    "npm:@testing-library/preact@^3.2.6": "3.2.6_preact@10.29.8",
+    "npm:@testing-library/preact@3": "3.2.6_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8",
+    "npm:@testing-library/preact@^3.2.6": "3.2.6_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8",
     "npm:@types/node@^26.6.4": "26.6.4",
     "npm:clsx@^2.1.1": "2.1.1",
     "npm:lenis@^1.3.26": "1.3.26",
     "npm:nanoid@^6.0.1": "6.0.1",
     "npm:pdfjs-dist@^6.4.299": "6.4.299",
-    "npm:preact@10": "10.29.8",
-    "npm:preact@^10.25.1": "10.29.8",
+    "npm:preact-iso@^2.12.2": "2.12.2_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8",
+    "npm:preact@10": "10.29.8_preact-render-to-string@6.8.3",
+    "npm:preact@^10.25.1": "10.29.8_preact-render-to-string@6.8.3",
     "npm:tailwindcss@^4.3.3": "4.3.3",
     "npm:typescript@~6.0.3": "6.0.3",
     "npm:vite@^8.0.16": "8.3.1_@types+node@26.6.4",
@@ -341,7 +342,7 @@
     "@oxc-project/types@0.152.0": {
       "integrity": "sha512-oM/5rLBm2tPkg0iBgkH/FOeR3PCDpY19GTgAZjMFM8h9WI9VW7cLgzp6nwtarYKmovavIQZ+Fe/RKX/8C8O/Rw=="
     },
-    "@preact/preset-vite@2.10.6_@babel+core@7.29.13_vite@8.3.1__@types+node@26.6.4": {
+    "@preact/preset-vite@2.10.6_vite@8.3.1__@types+node@26.6.4_preact-render-to-string@6.8.3__preact@10.29.8": {
       "integrity": "sha512-ZZ5RIT2ZVXg8UxRA8VZpoT8CdpDG7RFIqOT4bELqNBp85+HKvQBbgmh3gsoW1UOQXx26TLe+ZRNKI7q281Kckw==",
       "dependencies": [
         "@babel/core",
@@ -358,10 +359,13 @@
         "zimmerframe"
       ]
     },
-    "@prefresh/babel-plugin@0.5.4_@babel+core@7.29.7": {
-      "integrity": "sha512-GSwqHGVem7AjnOKAkmLNbAExqZZFddf9S3ySOwowGEsJR8vwNKJ7Z/262fov5wra8LkDVSmFw3CjMGRdLoCmRA=="
+    "@prefresh/babel-plugin@0.5.4_@babel+core@7.29.13": {
+      "integrity": "sha512-GSwqHGVem7AjnOKAkmLNbAExqZZFddf9S3ySOwowGEsJR8vwNKJ7Z/262fov5wra8LkDVSmFw3CjMGRdLoCmRA==",
+      "dependencies": [
+        "@babel/core"
+      ]
     },
-    "@prefresh/core@1.5.11_preact@10.29.8": {
+    "@prefresh/core@1.5.11_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8": {
       "integrity": "sha512-Ml00PP8jeHaADxfQqxUs4+M5JS+T5J26UnvPVfsrmlpGw2I3e9XtM0DMeuzkmvg+Tn7VdHSMpLBrDPG0iHoDqQ==",
       "dependencies": [
         "preact"
@@ -370,7 +374,7 @@
     "@prefresh/utils@1.2.1": {
       "integrity": "sha512-vq/sIuN5nYfYzvyayXI4C2QkprfNaHUQ9ZX+3xLD8nL3rWyzpxOm1+K7RtMbhd+66QcaISViK7amjnheQ/4WZw=="
     },
-    "@prefresh/vite@2.4.12_preact@10.29.8_vite@8.3.1__@types+node@26.6.4_@types+node@26.6.4": {
+    "@prefresh/vite@2.4.12_preact@10.29.8__preact-render-to-string@6.8.3_vite@8.3.1__@types+node@26.6.4_preact-render-to-string@6.8.3__preact@10.29.8": {
       "integrity": "sha512-FY1fzXpUjiuosznMV0YM7XAOPZjB5FIdWS0W24+XnlxYkt9hNAwwsiKYn+cuTEoMtD/ZVazS5QVssBr9YhpCQA==",
       "dependencies": [
         "@babel/core",
@@ -684,7 +688,7 @@
         "pretty-format"
       ]
     },
-    "@testing-library/preact@3.2.6_preact@10.29.8": {
+    "@testing-library/preact@3.2.6_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8": {
       "integrity": "sha512-qvl5x9zxY50sY3XukHT874eGK5Q7k+JzWrC1bQIN0vbiXWPfVGjHtBmT78cEQpI6NoDoN8bUbwLvOXDK5p5Fzw==",
       "dependencies": [
         "@testing-library/dom",
@@ -1109,8 +1113,27 @@
         "source-map-js"
       ]
     },
-    "preact@10.29.8": {
-      "integrity": "sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q=="
+    "preact-iso@2.12.2_preact@10.29.8__preact-render-to-string@6.8.3_preact-render-to-string@6.8.3__preact@10.29.8": {
+      "integrity": "sha512-qit+qSMiZ41K0EQkLNa3MSxnWVCm5yXvy9m3CcGf/zF1QhVJzSwVCbpiz52VSbWpg8v8nYNIYDrXJZPNFpM1uw==",
+      "dependencies": [
+        "preact",
+        "preact-render-to-string"
+      ]
+    },
+    "preact-render-to-string@6.8.3_preact@10.29.8": {
+      "integrity": "sha512-yg04edGH7f5yfBUV4uyL2brzPB3e26AimLO5WNfUtwoCv8LBJ7Z+dElG8P5v+o8UqMUM6kZhnn4I/HEXNyP0ZQ==",
+      "dependencies": [
+        "preact"
+      ]
+    },
+    "preact@10.29.8_preact-render-to-string@6.8.3": {
+      "integrity": "sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==",
+      "dependencies": [
+        "preact-render-to-string"
+      ],
+      "optionalPeers": [
+        "preact-render-to-string"
+      ]
     },
     "pretty-format@27.5.1": {
       "integrity": "sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==",
@@ -1269,6 +1292,7 @@
         "npm:lenis@^1.3.26",
         "npm:nanoid@^6.0.1",
         "npm:pdfjs-dist@^6.4.299",
+        "npm:preact-iso@^2.12.2",
         "npm:preact@^10.25.1",
         "npm:tailwindcss@^4.3.3",
         "npm:typescript@~6.0.3",

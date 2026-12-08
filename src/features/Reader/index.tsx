@@ -1,76 +1,59 @@
-import z from 'zod';
-import { invoke } from '@tauri-apps/api/core';
-import { ComponentChildren, FunctionComponent } from "preact";
+import type { FunctionComponent } from "preact";
+import { RoutePropsForPath, useLocation } from "preact-iso";
 import { useCallback, useEffect, useState } from "preact/hooks";
-import { FileUploadInput } from "../../components/FileUploadInput.tsx";
-import ReaderToolobar from "./ReaderTools/ReaderToolbar.tsx";
-import PlusIcon from "../../components/icons/PlusIcon.tsx";
+import { readFile } from "@tauri-apps/plugin-fs";
+import Toolbar from "../../components/Toolbar.tsx";
+import Button from "../../components/Button.tsx";
+import Icon1 from "../../components/icons/Icon1.tsx";
+import Icon2 from "../../components/icons/Icon2.tsx";
+import ExitIcon from "../../components/icons/ExitIcon.tsx";
 import PDFReader from "./components/PDFReader.tsx";
 import ReaderControls from "./components/ReaderControls.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
-import { validateFile } from '../../utility/validateFile.ts';
-import { textFileSchema } from './validation.ts';
+import { fetchBookById, type Book } from "./api/index.ts";
 
-type Reader = typeof PDFReader | any;
-
-enum Languages {
-  English = "English"
+async function loadBookFile(book: Book): Promise<File> {
+  const bytes = await readFile(book.path);
+  return new File([bytes], book.title, { lastModified: Date.now(), type: "pdf" });
 }
 
-type Props = {
-  children: ComponentChildren;
-};
-
-
-const Reader: FunctionComponent<Props> = ({ children }: Props) => {
-  const [fileOpenError, setFileOpenError] = useState<string | undefined>(
+const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePropsForPath<'/:bookId'>) => {
+  const { bookId } = props;
+  const { route } = useLocation();
+  const [book, setBook] = useState<Book | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [openError, setOpenError] = useState<string | undefined>(undefined);
+  const [formatError, setFormatError] = useState<string | undefined>(
     undefined,
   );
-  const [file, setFile] = useState<File | null>(null);
-  const [filePath, setFilePath] = useState<string | null>(null)
-  const [language, setLanguage] = useState<Languages>(Languages.English)
-  const [bookId, setBookId] = useState<string | null>(null)
-
-
-  const onFilesSelected = useCallback(
-    (filesMap: Map<string, File> | null) => {
-      if (!filesMap) return;
-      // Take the first file in the map
-      const [path, file] = filesMap.entries().next().value || []
-
-      if (!file || !path) return;
-      const result = validateFile(file, textFileSchema);
-      if (result.error) {
-        setFileOpenError(z.treeifyError(result.error).errors[0]);
-      }
-      setFile(file);
-      setFilePath(path);
-
-      // }
-    },
-    [setFileOpenError, fileOpenError, setFile, filePath],
-  );
-
 
   useEffect(() => {
-    async function saveBook() {
-      if (!file || !filePath) return;
-      const bookId: string = await invoke('save_book', {
-        presave_book: {
-          path: filePath,
-          title: file.name,
-          language,
-        }
-      });
-      setBookId(bookId)
-      console.log('Saved book with ID:', bookId);
+    let cancelled = false;
+    setBook(null);
+    setFile(null);
+    setOpenError(undefined);
+
+    async function openBook() {
+      try {
+        const fetched = await fetchBookById(bookId);
+        if (cancelled) return;
+        const loaded = await loadBookFile(fetched);
+        if (cancelled) return;
+        setBook(fetched);
+        setFile(loaded);
+      } catch (e) {
+        if (!cancelled) setOpenError(`Failed to open the book: ${e}`);
+      }
     }
-    saveBook();
-    return () => { };
-  }, [filePath, file, language])
+    openBook();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [bookId]);
 
   const readerStrategy = useCallback(function (fileData: File) {
-    if (!(fileData instanceof File)) { setFileOpenError("File data must be a File instance"); return }
+    if (!(fileData instanceof File)) { setFormatError("File data must be a File instance"); return; }
 
     const extension = fileData.type;
     switch (extension) {
@@ -78,29 +61,44 @@ const Reader: FunctionComponent<Props> = ({ children }: Props) => {
         return <PDFReader file={fileData} />;
       }
       case "fb2":
-        setFileOpenError("Handling FB2 file has not been implemented");
+        setFormatError("Handling FB2 file has not been implemented");
         return null;
       case "epub":
-        setFileOpenError("Handling EPUB file has not been implemented");
+        setFormatError("Handling EPUB file has not been implemented");
         return null;
       default:
-        setFileOpenError(`Unsupported file format: ${extension}`);
+        setFormatError(`Unsupported file format: ${extension}`);
     }
   }, [])
 
   return (
     <div className="w-full">
-      <ReaderToolobar>
-        <FileUploadInput
-          onFilesChange={onFilesSelected}
+      <Toolbar>
+        <Button
+          type="button"
+          className="m-2 rounded-full"
+          onClick={() => route("/")}
         >
-          <PlusIcon />
-        </FileUploadInput>
-        <p>{fileOpenError}</p>
-      </ReaderToolobar>
-      {children}
-      {file && bookId && (
-        <BookProvider bookId={bookId}>
+          <ExitIcon />
+        </Button>
+        <p>{openError ?? formatError}</p>
+        <Button
+          type="button"
+          className="m-2 rounded-full"
+          onClick={() => {
+          }}
+        >
+          <Icon1 />
+        </Button>
+
+        <Button type="button" className="m-2 rounded-full">
+          {/** biome-ignore lint/a11y/noSvgWithoutTitle: Well I dont want to deal with it rn */}
+          <Icon2 />
+        </Button>
+      </Toolbar>
+      {!book && !openError && <p>Loading…</p>}
+      {book && file && (
+        <BookProvider bookId={book.id} initialPage={book.lastPage}>
           <ReaderControls>
             {readerStrategy(file)}
           </ReaderControls>
