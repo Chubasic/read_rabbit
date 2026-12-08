@@ -1,0 +1,4 @@
+#!/bin/sh
+git diff --cached --name-only --diff-filter=ACMR -z \
+  | grep -zE '\.(js|jsx|ts|tsx)$' \
+  | xargs -0 -r deno lint

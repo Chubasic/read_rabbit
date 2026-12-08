@@ -26,7 +26,7 @@ export default function ReaderControls({ children }: ReaderControlsProps) {
           Next
         </Button>
       </div>
-      <>{children}</>
+      {children}
     </div>
   );
 }
