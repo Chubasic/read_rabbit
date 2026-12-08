@@ -12,7 +12,8 @@
     "@std/testing": "jsr:@std/testing@^1"
   },
   "tasks": {
-    "tests": "deno test -A --no-check",
-    "tauri:dev": "GSK_RENDERER=gl WEBKIT_DISABLE_DMABUF_RENDERER=1 RUST_BACKTRACE=full deno run tauri dev"
-  }
+    "prepare": "git config --local core.hooksPath git-hooks && cd git-hooks && chmod +x *"
+  },
+  "tests": "deno test -A --no-check",
+  "tauri:dev": "GSK_RENDERER=gl WEBKIT_DISABLE_DMABUF_RENDERER=1 RUST_BACKTRACE=full deno run tauri dev"
 }
