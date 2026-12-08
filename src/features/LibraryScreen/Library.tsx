@@ -11,6 +11,7 @@ import { textFileSchema } from "./validation.ts";
 import { saveBook, Languages } from "./api/index.ts";
 import type { Book as LibBook } from "./types";
 import Book from "./components/Book";
+import GridList from "../../components/GridList.tsx";
 
 
 const fetchLibrary = invoke("fetch_books");
@@ -54,21 +55,20 @@ export default function Library() {
   // TODO:
   // - Add field total pages, and add total pages extraction.
   // - Add image extraction. Strategy for PDF is to take a first page screenshot
-  return <>
+  return <div className="w-full">
     <Toolbar>
       <FileUploadInput onFilesChange={onFilesSelected}>
         <PlusIcon />
       </FileUploadInput>
       <p>{fileOpenError}</p>
     </Toolbar>
-    <ul>
+    <GridList>
       {library.map((book: LibBook) => (
-        <li key={book.id}>
-          <Book image="None" title={book.title} id={book.id} path={book.path} />
-        </li>
+        <Book key={book.id} image={undefined} title={book.title} id={book.id} path={book.path} />
       ))
+
       }
-    </ul >
-  </>
+    </GridList>
+  </div >
 
 }
