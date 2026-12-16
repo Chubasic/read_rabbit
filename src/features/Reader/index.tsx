@@ -72,7 +72,7 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
   }, [])
 
   return (
-    <div className="w-full">
+    <div class="flex flex-col w-full h-[calc(100vh-10vh)] overflow-hidden">
       <Toolbar>
         <Button
           type="button"

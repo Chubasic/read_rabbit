@@ -8,7 +8,7 @@ const LibraryScreen = lazy(() => import("./features/LibraryScreen/index.tsx"))
 function App() {
   return (
     <Layout>
-      <h1 class="text-center">Welcome message</h1>
+      <h1 class="text-center text-4xl">Hello there</h1>
 
       <LocationProvider>
         <ErrorBoundary onError={(e) => console.error(e)}>
