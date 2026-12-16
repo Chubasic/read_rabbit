@@ -8,7 +8,7 @@ import {
 } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { CanvasLayer, TextLayer } from "./PDFReader/layers/index.ts";
-import { useBookContext } from "../context/BookContext";
+import { useBookContext } from "../context/BookContext.tsx";
 
 type PDFReaderProps = {
   file: File;

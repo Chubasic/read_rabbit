@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useLocation } from "preact-iso";
 import { useCallback, useState } from "preact/hooks";
-import useData from "../../utility/useData";
+import useData from "../../utility/useData.ts";
 import Toolbar from "../../components/Toolbar.tsx";
 import { FileUploadInput } from "../../components/FileUploadInput.tsx";
 import PlusIcon from "../../components/icons/PlusIcon.tsx";
@@ -9,8 +9,8 @@ import z from "zod";
 import { validateFile } from "../../utility/validateFile.ts";
 import { textFileSchema } from "./validation.ts";
 import { saveBook, Languages } from "./api/index.ts";
-import type { Book as LibBook } from "./types";
-import Book from "./components/Book";
+import type { Book as LibBook } from "./types.ts";
+import Book from "./components/Book/index.tsx";
 import GridList from "../../components/GridList.tsx";
 
 

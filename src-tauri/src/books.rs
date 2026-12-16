@@ -55,7 +55,7 @@ struct BookPatch {
 pub async fn set_last_page(patch: BookLastPageUpdate, app: AppHandle) {
     let dir = app
         .path()
-        .app_data_dir()
+        .app_config_dir()
         .expect("Failed to get app data dir");
     let connection = db_connect(dir);
     let book_patch = BookPatch {
@@ -76,7 +76,7 @@ fn hash_contents(book_bytes: &[u8]) -> Hash {
 
 #[tauri::command(rename_all = "snake_case")]
 pub async fn fetch_book_by_id(book_id: BookId, app: AppHandle) -> Result<Book, String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     let connection = db_connect(dir);
     get_a_book(&book_id, connection)
         .await
@@ -85,14 +85,15 @@ pub async fn fetch_book_by_id(book_id: BookId, app: AppHandle) -> Result<Book, S
 
 #[tauri::command(rename_all = "snake_case")]
 pub async fn fetch_books(app: AppHandle) -> Result<Vec<Book>, String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    println!("{:#?}", &dir.clone().into_string());
     let connection = db_connect(dir);
     get_books(connection).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command(rename_all = "snake_case")]
 pub async fn save_book(presave_book: BookPreSave, app: AppHandle) -> Result<BookId, String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     let bytes = open_book(&presave_book.path)
         .await
         .map_err(|e| e.to_string())?;
