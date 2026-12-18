@@ -8,7 +8,6 @@ type BookProps = {
 
 export default function Book({ progress = 0, image, title, id }: BookProps) {
   const altText = "No image :(";
-  console.log(typeof image)
   return (
     <a href={`read/${id}`}>
       <div class="flex h-56 w-full flex-col overflow-hidden rounded-4xl p-2 backdrop-blur-2xl dark:bg-surface-dark/45 light:bg-surface-dark/15 shadow-[inset_2px_1px_6px_var(--accent)]">
