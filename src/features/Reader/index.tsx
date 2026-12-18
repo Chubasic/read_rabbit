@@ -9,40 +9,54 @@ import Icon2 from "../../components/icons/Icon2.tsx";
 import ExitIcon from "../../components/icons/ExitIcon.tsx";
 import PDFReader from "./components/PDFReader.tsx";
 import ReaderControls from "./components/ReaderControls.tsx";
+import BookErrorView from "./components/BookErrorView.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
 import { fetchBookById, type Book } from "./api/index.ts";
+import { BookError, normalizeBookError } from "../../types/errors.ts";
 
 async function loadBookFile(book: Book): Promise<File> {
-  const bytes = await readFile(book.path);
-  return new File([bytes], book.title, { lastModified: Date.now(), type: "pdf" });
+  try {
+    const bytes = await readFile(book.path);
+    return new File([bytes], book.title, {
+      lastModified: Date.now(),
+      type: "pdf",
+    });
+  } catch (e) {
+    throw BookError.from("FILE_NOT_FOUND", {
+      path: book.path,
+      message: `Failed to open file at path: ${book.path} with error: ${e}`,
+    });
+  }
 }
 
-const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePropsForPath<'/:bookId'>) => {
+const Reader: FunctionComponent<RoutePropsForPath<"/:bookId">> = (
+  props: RoutePropsForPath<"/:bookId">,
+) => {
   const { bookId } = props;
   const { route } = useLocation();
   const [book, setBook] = useState<Book | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [openError, setOpenError] = useState<string | undefined>(undefined);
+  const [error, setError] = useState<BookError | null>(null);
   const [formatError, setFormatError] = useState<string | undefined>(
     undefined,
   );
+  const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setBook(null);
     setFile(null);
-    setOpenError(undefined);
+    setError(null);
 
     async function openBook() {
       try {
+        if (cancelled) return;
         const fetched = await fetchBookById(bookId);
-        if (cancelled) return;
         const loaded = await loadBookFile(fetched);
-        if (cancelled) return;
         setBook(fetched);
         setFile(loaded);
       } catch (e) {
-        if (!cancelled) setOpenError(`Failed to open the book: ${e}`);
+        if (!cancelled) setError(normalizeBookError(e));
       }
     }
     openBook();
@@ -50,10 +64,13 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
     return () => {
       cancelled = true;
     };
-  }, [bookId]);
+  }, [bookId, retryNonce]);
 
   const readerStrategy = useCallback(function (fileData: File) {
-    if (!(fileData instanceof File)) { setFormatError("File data must be a File instance"); return; }
+    if (!(fileData instanceof File)) {
+      setFormatError("File data must be a File instance");
+      return;
+    }
 
     const extension = fileData.type;
     switch (extension) {
@@ -69,7 +86,7 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
       default:
         setFormatError(`Unsupported file format: ${extension}`);
     }
-  }, [])
+  }, []);
 
   return (
     <div class="flex flex-col w-full h-[calc(100vh-10vh)] overflow-hidden">
@@ -81,12 +98,13 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
         >
           <ExitIcon />
         </Button>
-        <p>{openError ?? formatError}</p>
+
+        {formatError && <p>{formatError}</p>}
+
         <Button
           type="button"
           className="m-2 rounded-full"
-          onClick={() => {
-          }}
+          onClick={() => {}}
         >
           <Icon1 />
         </Button>
@@ -96,12 +114,15 @@ const Reader: FunctionComponent<RoutePropsForPath<'/:bookId'>> = (props: RoutePr
           <Icon2 />
         </Button>
       </Toolbar>
-      {!book && !openError && <p>Loading…</p>}
+      <BookErrorView
+        error={error}
+        bookId={bookId}
+        onRetry={() => setRetryNonce((n) => n + 1)}
+      />
+      {!book && !error && <p>Loading…</p>}
       {book && file && (
         <BookProvider bookId={book.id} initialPage={book.lastPage}>
-          <ReaderControls>
-            {readerStrategy(file)}
-          </ReaderControls>
+          <ReaderControls>{readerStrategy(file)}</ReaderControls>
         </BookProvider>
       )}
     </div>

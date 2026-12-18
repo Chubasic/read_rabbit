@@ -28,6 +28,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             books::save_book,
             books::set_last_page,
+            books::patch_book,
             books::fetch_book_by_id,
             books::fetch_books
         ])

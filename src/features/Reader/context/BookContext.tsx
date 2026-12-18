@@ -1,4 +1,4 @@
-import { createContext } from "preact";
+import { ComponentChildren, createContext } from "preact";
 import { useContext, useState, useCallback, useEffect, useRef } from "preact/hooks";
 import { saveLastPage } from "../api/index.ts";
 import useDebounce from "../../../hooks/useDebounce.ts";
@@ -13,7 +13,7 @@ type BookContextType = {
 
 const BookContext = createContext<BookContextType | null>(null);
 
-export function BookProvider({ bookId, initialPage = 1, children }: { bookId: string; initialPage?: number; children: any }) {
+export function BookProvider({ bookId, initialPage = 1, children }: { bookId: string; initialPage?: number; children: ComponentChildren }) {
   const [currentPage, setPage] = useState(initialPage);
   const [totalPages, setPages] = useState(1);
   const debouncedLastPage = useDebounce(currentPage, 10000);
@@ -42,7 +42,9 @@ export function BookProvider({ bookId, initialPage = 1, children }: { bookId: st
 
   useEffect(() => {
     return () => {
-      saveLastPage(bookId, currentPageRef.current);
+      if (bookId && currentPageRef.current) {
+        saveLastPage(bookId, currentPageRef.current);
+      }
     };
   }, [bookId]);
 

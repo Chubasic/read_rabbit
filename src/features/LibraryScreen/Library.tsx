@@ -12,6 +12,7 @@ import { saveBook, Languages } from "./api/index.ts";
 import type { Book as LibBook } from "./types.ts";
 import Book from "./components/Book/index.tsx";
 import GridList from "../../components/GridList.tsx";
+import { bookErrorMessage, normalizeBookError, type BookError } from "../../types/errors.ts";
 
 
 const fetchLibrary = invoke("fetch_books");
@@ -23,6 +24,7 @@ export default function Library() {
   const [fileOpenError, setFileOpenError] = useState<string | undefined>(
     undefined,
   );
+  const [bookError, setBookError] = useState<BookError | null>(null);
 
   const onFilesSelected = useCallback(
     async (filesMap: Map<string, File> | null) => {
@@ -37,6 +39,7 @@ export default function Library() {
         return;
       }
       setFileOpenError(undefined);
+      setBookError(null);
       try {
         const bookId = await saveBook({
           path,
@@ -45,7 +48,7 @@ export default function Library() {
         });
         route(`/read/${bookId}`);
       } catch (e) {
-        setFileOpenError(`Failed to save the book: ${e}`);
+        setBookError(normalizeBookError(e));
       }
     },
     [route],
@@ -61,6 +64,7 @@ export default function Library() {
         <PlusIcon />
       </FileUploadInput>
       <p>{fileOpenError}</p>
+      {bookError && <p>{bookErrorMessage(bookError)}</p>}
     </Toolbar>
     <GridList>
       {library.map((book: LibBook) => (
