@@ -30,11 +30,11 @@ const LanguageSelector: FunctionComponent<LanguageSelectorProps> = ({
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      class="fixed inset-0 z-1 flex items-center justify-center  backdrop-blur-3xl dark:bg-surface-dark/80 light:bg-surface-dark/25"
       onClick={onClose}
     >
       <div
-        class="flex flex-col gap-2 rounded-2xl bg-background-light dark:bg-background-dark p-6 shadow-xl"
+        class="flex flex-col gap-2 rounded-2xl bg-background-light dark:bg-background-dark p-6 border border-stone-300 shadow-[inset_2px_1px_6px_var(--accent)]"
         onClick={(e) => e.stopPropagation()}
       >
         <p class="text-base font-extrabold mb-2">Book language</p>
