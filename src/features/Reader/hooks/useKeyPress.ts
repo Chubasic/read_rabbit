@@ -11,9 +11,9 @@ export default function useKeyPress(
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      removeEventListener('keydown', handleKeyDown);
     };
   }, [key, callback]);
 }

@@ -3,6 +3,10 @@ import { normalizeBookError } from "../../../types/errors.ts";
 
 export enum Languages {
   English = "English",
+  Ukrainian = "Ukrainian",
+  French = "French",
+  Russian = "Russian",
+  Spanish = "Spanish",
 }
 
 export async function saveBook(book: {
