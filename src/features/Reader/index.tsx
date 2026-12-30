@@ -10,9 +10,20 @@ import ExitIcon from "../../components/icons/ExitIcon.tsx";
 import PDFReader from "./components/PDFReader.tsx";
 import ReaderControls from "./components/ReaderControls.tsx";
 import BookErrorView from "./components/BookErrorView.tsx";
+import LanguageSelector, {
+  type LanguageOption,
+} from "./components/LanguageSelector.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
-import { fetchBookById, type Book } from "./api/index.ts";
+import { fetchBookById, patchBook, type Book } from "./api/index.ts";
 import { BookError, normalizeBookError } from "../../types/errors.ts";
+
+const LANGUAGES: LanguageOption[] = [
+  { code: "en", label: "English" },
+  { code: "uk", label: "Ukrainian" },
+  { code: "fr", label: "French" },
+  { code: "ru", label: "Russian" },
+  { code: "es", label: "Spanish" },
+];
 
 async function loadBookFile(book: Book): Promise<File> {
   try {
@@ -41,6 +52,7 @@ const Reader: FunctionComponent<RoutePropsForPath<"/:bookId">> = (
     undefined,
   );
   const [retryNonce, setRetryNonce] = useState(0);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +77,20 @@ const Reader: FunctionComponent<RoutePropsForPath<"/:bookId">> = (
       cancelled = true;
     };
   }, [bookId, retryNonce]);
+
+  const handleLanguageSelect = useCallback(
+    async (code: string) => {
+      if (!book) return;
+      try {
+        await patchBook({ id: book.id, language: code });
+        setBook({ ...book, language: code });
+        setShowLanguageSelector(false);
+      } catch (e) {
+        setError(normalizeBookError(e));
+      }
+    },
+    [book],
+  );
 
   const readerStrategy = useCallback(function (fileData: File) {
     if (!(fileData instanceof File)) {
@@ -101,6 +127,16 @@ const Reader: FunctionComponent<RoutePropsForPath<"/:bookId">> = (
 
         {formatError && <p>{formatError}</p>}
 
+        {book && (
+          <Button
+            type="button"
+            className="m-2 rounded-full"
+            onClick={() => setShowLanguageSelector(true)}
+          >
+            <span>{book.language.toUpperCase()}</span>
+          </Button>
+        )}
+
         <Button
           type="button"
           className="m-2 rounded-full"
@@ -124,6 +160,14 @@ const Reader: FunctionComponent<RoutePropsForPath<"/:bookId">> = (
         <BookProvider bookId={book.id} initialPage={book.lastPage}>
           <ReaderControls>{readerStrategy(file)}</ReaderControls>
         </BookProvider>
+      )}
+      {showLanguageSelector && book && (
+        <LanguageSelector
+          currentLanguage={book.language}
+          languages={LANGUAGES}
+          onSelect={handleLanguageSelect}
+          onClose={() => setShowLanguageSelector(false)}
+        />
       )}
     </div>
   );

@@ -31,6 +31,10 @@ pub enum BookError {
 #[serde(rename_all = "PascalCase")]
 enum Languages {
     English,
+    Ukrainian,
+    French,
+    Russian,
+    Spanish,
 }
 
 #[derive(Deserialize)]
@@ -155,6 +159,10 @@ pub async fn save_book(presave_book: BookPreSave, app: AppHandle) -> Result<Book
         title: Some(presave_book.title),
         language: match presave_book.language {
             Languages::English => Some(String::from("en")),
+            Languages::Ukrainian => Some(String::from("uk")),
+            Languages::French => Some(String::from("fr")),
+            Languages::Russian => Some(String::from("ru")),
+            Languages::Spanish => Some(String::from("es")),
         },
         path: Some(presave_book.path),
         last_page: Some(1),
