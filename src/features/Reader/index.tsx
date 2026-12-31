@@ -14,7 +14,8 @@ import LanguageSelector, {
   type LanguageOption,
 } from "./components/LanguageSelector.tsx";
 import { BookProvider } from "./context/BookContext.tsx";
-import { fetchBookById, patchBook, type Book } from "./api/index.ts";
+import { fetchBookById, patchBook } from "./api/index.ts";
+import type { Book } from "../../types/index.ts";
 import { BookError, normalizeBookError } from "../../types/errors.ts";
 
 const LANGUAGES: LanguageOption[] = [
