@@ -5,9 +5,6 @@ import {
   saveSelection,
 } from "../../../src/features/Reader/api/index.ts";
 
-// Deno has no window global; the Tauri mock runtime expects one.
-// Deno provides crypto.getRandomValues natively, so the jsdom crypto
-// polyfill from the Tauri mocking docs is not needed here.
 (globalThis as Record<string, unknown>).window = globalThis;
 
 type InvokeCall = { cmd: string; args: unknown };
