@@ -6,4 +6,4 @@ export type Book = {
   lastPage: number;
   lastOpened: string;
   dateAdded: string;
-}
+};

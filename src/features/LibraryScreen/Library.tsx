@@ -9,7 +9,7 @@ import z from "zod";
 import { validateFile } from "../../utility/validateFile.ts";
 import { textFileSchema } from "./validation.ts";
 import { saveBook, Languages } from "./api/index.ts";
-import type { Book as LibBook } from "./types.ts";
+import type { Book as LibBook } from "../../types/index.ts";
 import Book from "./components/Book/index.tsx";
 import GridList from "../../components/GridList.tsx";
 import { bookErrorMessage, normalizeBookError, type BookError } from "../../types/errors.ts";
