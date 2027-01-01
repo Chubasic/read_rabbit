@@ -9,6 +9,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { CanvasLayer, TextLayer } from "./PDFReader/layers/index.ts";
 import { useBookContext } from "../context/BookContext.tsx";
+import { mapOutline } from "../../../utility/outline.ts";
+import { useTableOfContentsStore } from "../../../store/tableOfContents.ts";
 
 type PDFReaderProps = {
   file: File;
@@ -42,16 +44,29 @@ export default function PDFReader({ file }: PDFReaderProps) {
   useEffect(() => {
     setPdfDoc(null);
     setError(null);
+    const { setEntries, clear } = useTableOfContentsStore.getState();
+    clear();
+
+    let cancelled = false;
 
     const load = async () => {
       try {
         const pdfDoc = await readPDF(file);
+        if (cancelled) return;
         setPdfDoc(pdfDoc);
+
+        const outline = await pdfDoc.getOutline();
+        const entries = outline?.length ? await mapOutline(pdfDoc, outline) : [];
+        if (!cancelled) setEntries(entries);
       } catch (e: unknown) {
-        setError((e as Error)?.message ?? "Failed to open PDF");
+        if (!cancelled) setError((e as Error)?.message ?? "Failed to open PDF");
       }
     };
     load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
   // Load page and viewport when pdfDoc or pageNum changes

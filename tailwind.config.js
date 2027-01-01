@@ -18,7 +18,7 @@ module.exports = {
         },
         background: {
           light: '#f6f6f6',
-          dark: '#2f2f2f',
+          dark: '#111',
         },
         surface: {
           light: '#ffffff',
