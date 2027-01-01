@@ -8,6 +8,7 @@ type BookContextType = {
   totalPages: number;
   prevPage: () => void;
   nextPage: () => void;
+  goToPage: (page: number) => void;
   setTotalPages: (pages: number) => void;
 };
 
@@ -30,6 +31,10 @@ export function BookProvider({ bookId, initialPage = 1, children }: { bookId: st
     setPage(page => Math.min(totalPages, page + 1));
   }, [totalPages]);
 
+  const goToPage = useCallback((page: number) => {
+    setPage(Math.min(Math.max(1, page), totalPages));
+  }, [totalPages]);
+
   useEffect(() => {
     saveLastPage(bookId, debouncedLastPage);
   }, [debouncedLastPage, bookId]);
@@ -49,7 +54,7 @@ export function BookProvider({ bookId, initialPage = 1, children }: { bookId: st
   }, [bookId]);
 
   return (
-    <BookContext.Provider value={{ currentPage, totalPages, prevPage, nextPage, setTotalPages }}>
+    <BookContext.Provider value={{ currentPage, totalPages, prevPage, nextPage, goToPage, setTotalPages }}>
       {children}
     </BookContext.Provider>
   );

@@ -1,8 +1,9 @@
 import type { ComponentChildren } from "preact";
-import { useCallback, useRef } from "preact/hooks";
+import { useCallback, useEffect, useRef } from "preact/hooks";
 import { useBookContext } from "../context/BookContext.tsx";
 import useKeyPress from "../hooks/useKeyPress.ts";
 import Button from "../../../components/Button.tsx";
+import TableOfContents from "./TableOfContents.tsx";
 
 type ReaderControlsProps = {
   children: ComponentChildren;
@@ -22,6 +23,11 @@ export default function ReaderControls({ children }: ReaderControlsProps) {
     scrollRef.current?.scrollTo(0, 0);
   }, [prevPage]);
 
+  // Reset scroll on every page change, including TOC navigation.
+  useEffect(() => {
+    scrollRef.current?.scrollTo(0, 0);
+  }, [currentPage]);
+
   useKeyPress("ArrowRight", handleNextPage);
   useKeyPress("ArrowLeft", handlePrevPage);
 
@@ -38,8 +44,28 @@ export default function ReaderControls({ children }: ReaderControlsProps) {
           Next
         </Button>
       </div>
-      <div ref={scrollRef} class="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden">
-        {children}
+      <div
+        class="grid flex-1 min-h-0 w-full"
+        style={{
+          gridTemplateColumns: "0fr minmax(0, 1fr) 16rem",
+          gridTemplateAreas: "\"left content toc\"",
+        }}
+      >
+        {/* Reserved for the future left sidebar (selections/assistant/notes). */}
+        <div style={{ gridArea: "left" }} />
+        <div
+          ref={scrollRef}
+          style={{ gridArea: "content" }}
+          class="min-h-0 w-full overflow-y-auto overflow-x-hidden"
+        >
+          {children}
+        </div>
+        <div
+          style={{ gridArea: "toc" }}
+          class="min-h-0 overflow-y-auto border-l border-black/10 dark:border-white/10"
+        >
+          <TableOfContents />
+        </div>
       </div>
     </div>
   );
